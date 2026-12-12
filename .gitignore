@@ -1,1 +1,7 @@
-.venv
+.vscode/
+
+.cpcache/
+.clj-kondo/
+.lsp/
+.nrepl-port
+target/
