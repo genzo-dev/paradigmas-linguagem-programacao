@@ -6,4 +6,4 @@
  :aliases
  {:test
   {:extra-paths ["test"]
-   :main-opts ["-m" "study-plan.combinators-test"]}}}
+   :main-opts ["-m" "study-plan.test-runner"]}}}

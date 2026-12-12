@@ -75,8 +75,3 @@
     (is (= [[\A] "BC"] (parser "ABC")))
     (is (nil? (parser "BC")))
     (is (nil? (parser "")))))
-
-(defn -main [& _]
-  (let [resultado (run-tests 'study-plan.combinators-test)]
-    (when (pos? (+ (:fail resultado) (:error resultado)))
-      (System/exit 1))))
