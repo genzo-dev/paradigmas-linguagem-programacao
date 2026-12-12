@@ -1,0 +1,21 @@
+Materia "Programacao" {
+    Prioridade: Alta;
+
+    Topico "Recursividade" {
+        Estudar: 3 Pomodoros;
+        Revisar: 1 Pomodoro;
+    }
+
+    Topico "Programacao Funcional" {
+        Estudar: 4 Pomodoros;
+    }
+}
+
+Materia "Banco de Dados" {
+    Prioridade: Media;
+
+    Topico "SQL" {
+        Estudar: 2 Pomodoros;
+        Revisar: 1 Pomodoro;
+    }
+}
