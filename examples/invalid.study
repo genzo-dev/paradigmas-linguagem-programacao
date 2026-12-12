@@ -1,0 +1,8 @@
+Materia "Programacao" {
+    Prioridade: Alta;
+
+    Topico "Recursividade" {
+        Estudar: 0 Pomodoros;
+        Revisar: 5 Pomodoro;
+    }
+}
