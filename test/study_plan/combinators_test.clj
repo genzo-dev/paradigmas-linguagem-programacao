@@ -5,23 +5,23 @@
 (deftest teste-p-char
   (is (= [\A "BC"] ((p-char \A) "ABC")))
   (is (= [\A ""] ((p-char \A) "A")))
-  (is (nil? ((p-char \A) "BCD")))
-  (is (nil? ((p-char \A) ""))))
+  (is (erro? ((p-char \A) "BCD")))
+  (is (erro? ((p-char \A) ""))))
 
 (deftest teste-p-string
   (is (= ["Materia" " X"]
          ((p-string "Materia") "Materia X")))
   (is (= ["Alta" ""] ((p-string "Alta") "Alta")))
-  (is (nil? ((p-string "Alta") "Media")))
-  (is (nil? ((p-string "Materia") "Mater")))
+  (is (erro? ((p-string "Alta") "Media")))
+  (is (erro? ((p-string "Materia") "Mater")))
   (is (= ["" "ABC"] ((p-string "") "ABC"))))
 
 (deftest teste-p-or
   (let [parser (p-or (p-char \A) (p-char \B))]
     (is (= [\A "BC"] (parser "ABC")))
     (is (= [\B "CD"] (parser "BCD")))
-    (is (nil? (parser "CDE")))
-    (is (nil? (parser ""))))
+    (is (erro? (parser "CDE")))
+    (is (erro? (parser ""))))
 
   (is (= [\A "C"]
          ((p-or
@@ -33,9 +33,9 @@
   (let [parser (p-seq (p-char \A) (p-char \B))]
     (is (= [[\A \B] "C"] (parser "ABC")))
     (is (= [[\A \B] ""] (parser "AB")))
-    (is (nil? (parser "AX")))
-    (is (nil? (parser "XB")))
-    (is (nil? (parser "A")))))
+    (is (erro? (parser "AX")))
+    (is (erro? (parser "XB")))
+    (is (erro? (parser "A")))))
 
 (deftest teste-p-many
   (let [parser (p-many (p-char \A))]
@@ -63,7 +63,7 @@
             (p-string "3"))
           "3 Pomodoros")))
 
-  (is (nil?
+  (is (erro?
         ((p-map keyword (p-string "Alta")) "Media")))
 
   (is (= [nil "BC"]
@@ -73,5 +73,5 @@
   (let [parser (p-many1 (p-char \A))]
     (is (= [[\A \A \A] "BC"] (parser "AAABC")))
     (is (= [[\A] "BC"] (parser "ABC")))
-    (is (nil? (parser "BC")))
-    (is (nil? (parser "")))))
+    (is (erro? (parser "BC")))
+    (is (erro? (parser "")))))

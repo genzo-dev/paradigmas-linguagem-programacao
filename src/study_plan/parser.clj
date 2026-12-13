@@ -5,25 +5,47 @@
 ;; Parsers auxiliares
 ;; ==========================================
 
-(defn p-regex [pattern]
+(defn p-regex [pattern mensagem]
   (fn [entrada]
-    (if-let [valor (re-find pattern entrada)]
-      [valor (subs entrada (count valor))]
-      nil)))
+    (let [matcher (re-matcher pattern entrada)]
+
+      (if (.lookingAt matcher)
+
+        (let [valor (.group matcher)]
+          [valor (subs entrada (count valor))])
+
+        (erro mensagem 0)))))
 
 (defn parse-ws [entrada]
-  ((p-regex #"^[ \t\r\n\f]*") entrada))
+  ((p-regex
+     #"[ \t\r\n\f]*"
+     "Esperava espaco em branco")
+   entrada))
 
 (defn token [parser]
-  (p-map
-    second
-    (p-seq parse-ws parser)))
+  (fn [entrada]
+    (let [[_ restante] (parse-ws entrada)
+          consumidos (- (count entrada)
+                        (count restante))
+          resultado (parser restante)]
+
+      (if (erro? resultado)
+        (ajustar-erro resultado consumidos)
+        resultado))))
 
 (defn literal [texto]
   (token (p-string texto)))
 
 (defn simbolo [caractere]
   (token (p-char caractere)))
+
+(defn com-mensagem [mensagem parser]
+  (fn [entrada]
+    (let [resultado (parser entrada)]
+
+      (if (erro? resultado)
+        (assoc resultado :erro mensagem)
+        resultado))))
 
 
 ;; ==========================================
@@ -35,33 +57,47 @@
      (p-map
        (fn [texto]
          (subs texto 1 (dec (count texto))))
-       (p-regex #"^\"(?:[^\"\\\n]|\\[^\n])*\"")))
+
+       (p-regex
+         #"\"(?:[^\"\\\n]|\\[^\n])*\""
+         "Esperava uma string entre aspas")))
    entrada))
 
 (defn parse-numero [entrada]
   ((token
      (p-map
        bigint
-       (p-regex #"^[0-9]+")))
+       (p-regex
+         #"[0-9]+"
+         "Esperava um numero inteiro")))
    entrada))
 
 (defn parse-nivel [entrada]
-  ((p-or
-     (literal "Alta")
-     (literal "Media")
-     (literal "Baixa"))
+  ((com-mensagem
+     "Esperava uma prioridade: Alta, Media ou Baixa"
+
+     (p-or
+       (literal "Alta")
+       (literal "Media")
+       (literal "Baixa")))
    entrada))
 
 (defn parse-tipo-acao [entrada]
-  ((p-or
-     (literal "Estudar")
-     (literal "Revisar"))
+  ((com-mensagem
+     "Esperava uma acao: Estudar ou Revisar"
+
+     (p-or
+       (literal "Estudar")
+       (literal "Revisar")))
    entrada))
 
 (defn parse-unidade [entrada]
-  ((p-or
-     (literal "Pomodoros")
-     (literal "Pomodoro"))
+  ((com-mensagem
+     "Esperava Pomodoro ou Pomodoros"
+
+     (p-or
+       (literal "Pomodoros")
+       (literal "Pomodoro")))
    entrada))
 
 
@@ -144,9 +180,20 @@
 ;; ==========================================
 
 (defn study-plan-parser [programa]
-  (if-let [[ast resto] (parse-start programa)]
-    (let [[_ restante] (parse-ws resto)]
-      (if (empty? restante)
-        ast
-        nil))
-    nil))
+  (let [resultado (parse-start programa)]
+
+    (if (erro? resultado)
+
+      resultado
+
+      (let [[ast resto] resultado
+            [_ restante] (parse-ws resto)]
+
+        (if (empty? restante)
+
+          ast
+
+          (erro
+            "Conteudo inesperado"
+            (- (count programa)
+               (count restante))))))))

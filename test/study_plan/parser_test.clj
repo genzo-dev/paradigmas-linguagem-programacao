@@ -1,6 +1,7 @@
 (ns study-plan.parser-test
   (:require [clojure.test :refer [deftest is testing]]
-            [study-plan.parser :refer :all]))
+            [study-plan.parser :refer :all]
+            [study-plan.combinators :refer [erro?]]))
 
 
 ;; ==========================================
@@ -25,9 +26,9 @@
   (is (= ["" ""]
          (parse-string "\"\"")))
 
-  (is (nil? (parse-string "Programacao")))
+  (is (erro? (parse-string "Programacao")))
 
-  (is (nil? (parse-string "\"Programacao"))))
+  (is (erro? (parse-string "\"Programacao"))))
 
 
 (deftest teste-parse-numero
@@ -40,28 +41,28 @@
   (is (= [0 ""]
          (parse-numero "0")))
 
-  (is (nil? (parse-numero "-3")))
+  (is (erro? (parse-numero "-3")))
 
-  (is (nil? (parse-numero "ABC"))))
+  (is (erro? (parse-numero "ABC"))))
 
 
 (deftest teste-parse-nivel
   (is (= ["Alta" ";"] (parse-nivel "Alta;")))
   (is (= ["Media" ";"] (parse-nivel "Media;")))
   (is (= ["Baixa" ";"] (parse-nivel "Baixa;")))
-  (is (nil? (parse-nivel "Urgente"))))
+  (is (erro? (parse-nivel "Urgente"))))
 
 
 (deftest teste-parse-tipo-acao
   (is (= ["Estudar" ":"] (parse-tipo-acao "Estudar:")))
   (is (= ["Revisar" ":"] (parse-tipo-acao "Revisar:")))
-  (is (nil? (parse-tipo-acao "Ler"))))
+  (is (erro? (parse-tipo-acao "Ler"))))
 
 
 (deftest teste-parse-unidade
   (is (= ["Pomodoro" ";"] (parse-unidade "Pomodoro;")))
   (is (= ["Pomodoros" ";"] (parse-unidade "Pomodoros;")))
-  (is (nil? (parse-unidade "Horas"))))
+  (is (erro? (parse-unidade "Horas"))))
 
 
 ;; ==========================================
@@ -72,10 +73,10 @@
   (is (= ["Alta" ""]
          (parse-prioridade "Prioridade: Alta;")))
 
-  (is (nil?
+  (is (erro?
         (parse-prioridade "Prioridade: Urgente;")))
 
-  (is (nil?
+  (is (erro?
         (parse-prioridade "Prioridade: Alta"))))
 
 
@@ -86,11 +87,11 @@
            :unidade "Pomodoros"} ""]
          (parse-acao "Estudar: 3 Pomodoros;")))
 
-  (is (nil? (parse-acao "Estudar: 3 Horas;")))
+  (is (erro? (parse-acao "Estudar: 3 Horas;")))
 
-  (is (nil? (parse-acao "Estudar: 3 Pomodoros")))
+  (is (erro? (parse-acao "Estudar: 3 Pomodoros")))
 
-  (is (nil? (parse-acao "Ler: 3 Pomodoros;"))))
+  (is (erro? (parse-acao "Ler: 3 Pomodoros;"))))
 
 
 (deftest teste-parse-topico
@@ -106,7 +107,7 @@
               Estudar: 3 Pomodoros;
             }")))
 
-  (is (nil?
+  (is (erro?
         (parse-topico "Topico \"Recursividade\" {}"))))
 
 
@@ -140,7 +141,7 @@
       (is (nil? (:prioridade ast)))))
 
   (testing "Materia sem topicos"
-    (is (nil?
+    (is (erro?
           (parse-materia "Materia \"Programacao\" {}")))))
 
 
@@ -165,7 +166,7 @@
     (is (= 1 (count (:materias ast))))
     (is (= "" resto)))
 
-  (is (nil? (parse-start ""))))
+  (is (erro? (parse-start ""))))
 
 
 (deftest teste-study-plan-parser
@@ -185,10 +186,10 @@
       (is (= 2 (count (:materias ast))))))
 
   (testing "Programa vazio"
-    (is (nil? (study-plan-parser ""))))
+    (is (erro? (study-plan-parser ""))))
 
   (testing "Programa com conteudo invalido ao final"
-    (is (nil?
+    (is (erro?
           (study-plan-parser
             (str programa-valido " INVALIDO")))))
 
