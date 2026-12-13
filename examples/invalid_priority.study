@@ -1,0 +1,7 @@
+Materia "Programacao" {
+    Prioridade: Urgente;
+
+    Topico "Recursividade" {
+        Estudar: 3 Pomodoros;
+    }
+}
